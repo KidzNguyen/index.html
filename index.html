@@ -1,0 +1,220 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Rút Lì Xì May Mắn</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            font-family: "Poppins", sans-serif;
+            background: linear-gradient(135deg, #ff4e50, #f9d423);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+        }
+
+        .container {
+            background: #fff;
+            padding: 30px 25px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            text-align: center;
+            width: 90%;
+            max-width: 420px;
+        }
+
+        h1 {
+            color: #e63946;
+            margin-bottom: 10px;
+        }
+
+        .info {
+            margin-bottom: 20px;
+            color: #555;
+            font-size: 14px;
+        }
+
+        /* Bao lì xì */
+        .envelopes {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .envelope {
+            width: 70px;
+            height: 100px;
+            background: linear-gradient(180deg, #d62828, #a4161a);
+            border-radius: 8px 8px 12px 12px;
+            cursor: pointer;
+            position: relative;
+            transition: transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+            .envelope:hover {
+                transform: translateY(-5px) scale(1.05);
+                box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+            }
+
+            .envelope::before {
+                content: "";
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: 25px;
+                background: rgba(255,255,255,0.15);
+                border-radius: 8px 8px 0 0;
+            }
+
+            .envelope.opened {
+                animation: open 0.6s ease forwards;
+                cursor: default;
+            }
+
+        @keyframes open {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.15) rotate(3deg);
+            }
+
+            100% {
+                transform: scale(1.1);
+            }
+        }
+
+        /* Kết quả */
+        .result {
+            margin-top: 20px;
+            min-height: 60px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #1d3557;
+        }
+
+            .result span {
+                color: #e63946;
+                font-size: 22px;
+            }
+
+        /* Nút */
+        button {
+            margin-top: 20px;
+            padding: 10px 22px;
+            border: none;
+            border-radius: 25px;
+            background: #e63946;
+            color: #fff;
+            font-size: 15px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+            button:hover {
+                background: #c1121f;
+            }
+
+            button:disabled {
+                background: #ccc;
+                cursor: not-allowed;
+            }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>🎉 Rút Lì Xì 🎉</h1>
+        <div class="info">
+            Bạn được rút tối đa <b>2 lần</b>. Chọn một bao để thử vận may nhé!
+        </div>
+
+        <div class="envelopes" id="envelopes">
+            <!-- Bao lì xì sẽ tạo bằng JS -->
+        </div>
+
+        <div class="result" id="result">Chưa rút bao nào</div>
+
+        <button id="resetBtn">Chơi lại</button>
+    </div>
+
+    <script>
+        const amounts = [5000, 10000, 20000, 50000, 100000];
+        const maxDraw = 2;
+
+        let drawCount = 0;
+        let totalMoney = 0;
+
+        const envelopesBox = document.getElementById("envelopes");
+        const resultBox = document.getElementById("result");
+        const resetBtn = document.getElementById("resetBtn");
+
+        // Format tiền VND
+        function formatMoney(num) {
+        return num.toLocaleString("vi-VN") + " đ";
+        }
+
+        // Xáo trộn mảng
+        function shuffle(arr) {
+        return arr.sort(() => Math.random() - 0.5);
+        }
+
+        function createEnvelopes() {
+        envelopesBox.innerHTML = "";
+        const shuffled = shuffle([...amounts]);
+
+        shuffled.forEach((money) => {
+        const div = document.createElement("div");
+        div.className = "envelope";
+        div.dataset.money = money;
+
+        div.addEventListener("click", () => openEnvelope(div));
+        envelopesBox.appendChild(div);
+        });
+        }
+
+        function openEnvelope(el) {
+        if (el.classList.contains("opened")) return;
+        if (drawCount >= maxDraw) return;
+
+        const money = Number(el.dataset.money);
+
+        el.classList.add("opened");
+        drawCount++;
+        totalMoney += money;
+
+        showResult(money);
+
+        if (drawCount >= maxDraw) {
+        setTimeout(() => {
+        resultBox.innerHTML = `🎊 Hoàn thành!<br>Tổng tiền: <span>${formatMoney(totalMoney)}</span>`;
+        }, 600);
+        }
+        }
+
+        function showResult(money) {
+        resultBox.innerHTML = `Bạn vừa rút được: <span>${formatMoney(money)}</span><br>(${drawCount}/${maxDraw} lần)`;
+        }
+
+        function resetGame() {
+        drawCount = 0;
+        totalMoney = 0;
+        resultBox.textContent = "Chưa rút bao nào";
+        createEnvelopes();
+        }
+
+        resetBtn.addEventListener("click", resetGame);
+
+        // Khởi tạo
+        createEnvelopes();
+    </script>
+
+</body>
+</html>
